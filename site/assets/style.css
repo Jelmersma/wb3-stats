@@ -1141,6 +1141,20 @@ table.stats {
 .stats td.zero {
   color: var(--muted);
 }
+.board-table .rk {
+  width: 1%;
+  text-align: left;
+  color: var(--muted);
+  padding-right: 4px;
+}
+.board-table thead th:first-child {
+  position: static;
+  border-right: 0;
+}
+.board-table th:nth-child(2),
+.board-table tbody th {
+  text-align: left;
+}
 .stats tbody tr:hover > * {
   background: var(--surface-2);
 }

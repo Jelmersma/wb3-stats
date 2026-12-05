@@ -175,9 +175,9 @@
   // Klassementen: top 5 op het overzicht, de hele stand via spelers.html?klassement=<key>
   const cardTotal = (p) => p.comp.geel + p.oefen.geel + 2 * (p.comp.rood + p.oefen.rood);
   const BOARDS = [
-    { key: "goals", get: (p) => p.comp.goals, tie: (p) => p.comp.assists, value: (r) => r.v },
-    { key: "assists", get: (p) => p.comp.assists, tie: (p) => p.comp.goals, value: (r) => r.v },
-    { key: "snuiter", get: (p) => p.comp.snuiter, value: (r) => r.v },
+    { key: "goals", per90: (p) => p.comp.min, get: (p) => p.comp.goals, tie: (p) => p.comp.assists, value: (r) => r.v },
+    { key: "assists", per90: (p) => p.comp.min, get: (p) => p.comp.assists, tie: (p) => p.comp.goals, value: (r) => r.v },
+    { key: "snuiter", per90: (p) => p.comp.min, get: (p) => p.comp.snuiter, value: (r) => r.v },
     { key: "minutes", get: (p) => p.comp.min, value: (r) => `${r.v}'` },
     {
       key: "training",
@@ -187,6 +187,7 @@
     },
     {
       key: "cards",
+      per90: (p) => p.comp.min + p.oefen.min,
       get: cardTotal,
       value: (r) => {
         const g = r.p.comp.geel + r.p.oefen.geel;
@@ -506,12 +507,88 @@
   function pageBoard(b) {
     const title = t(`boards.${b.key}`);
     setTitle(title);
+    // Per 90 minuten pas vanaf 90 minuten speeltijd, anders zegt het niks
+    const per90 = (r) => {
+      const min = b.per90 ? b.per90(r.p) : 0;
+      return min >= 90 ? (r.v / min) * 90 : null;
+    };
+    const all = ranked(D.players, b.get, { tie: b.tie, limit: Infinity }).rows.map((r) => ({ ...r, p90: b.per90 ? per90(r) : null }));
+    const fmt90 = (v) => (v === null ? "–" : v.toLocaleString("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    const COLS = [
+      { key: "name", label: t("stats.player"), text: true },
+      { key: "total", label: t("stats.total") },
+      ...(b.per90 ? [{ key: "p90", label: t("boards.per90"), title: t("boards.per90Long") }, { key: "min", label: t("stats.min"), title: t("stats.minLong") }] : []),
+    ];
+    const state = { sort: "total", dir: -1 };
+    const val = (r, key) => (key === "name" ? r.p.name : key === "total" ? r.v : key === "p90" ? r.p90 : b.per90(r.p));
+
     root.innerHTML = `${band({ eyebrow: te("site.season", { season: D.season }), title: esc(title), sub: te(`boards.${b.key}Sub`) })}
       <section class="section"><div class="wrap board-full">
-        ${board({ ...b, title, sub: t("boards.fullSub"), data: ranked(D.players, b.get, { tie: b.tie, limit: Infinity }) })}
+        ${
+          all.length
+            ? `<p class="sub">${te("boards.fullSub")} ${te("boards.sortHint")}${b.per90 ? " " + te("boards.per90Note") : ""}</p>
+        <div class="table-wrap"><table class="stats board-table" id="board-table"></table></div>`
+            : `<p class="empty">${te("boards.empty", { seed: title })}</p>`
+        }
         <p class="board-links"><a class="link-more" href="index.html">← ${te("boards.back")}</a>
         <a class="link-more" href="spelers.html">${te("home.allPlayers")} →</a></p>
       </div></section>`;
+    const table = document.getElementById("board-table");
+    if (!table) return;
+
+    function draw() {
+      const rows = [...all].sort((x, y) => {
+        const A = val(x, state.sort);
+        const B = val(y, state.sort);
+        if (A === null || B === null) return (A === null) - (B === null) || byName(x.p, y.p);
+        const c = typeof A === "string" ? A.localeCompare(B, "nl") : A - B;
+        return c * state.dir || (state.sort === "total" ? y.tie - x.tie : 0) || byName(x.p, y.p);
+      });
+      // Plaats volgt de kolom waarop gesorteerd is (bij naam: de plaats op totaal)
+      const rankKey = state.sort === "p90" || state.sort === "min" ? state.sort : "total";
+      const rank = new Map();
+      if (rankKey === "total") all.forEach((r) => rank.set(r, r.rank));
+      else {
+        const order = all.filter((r) => val(r, rankKey) !== null).sort((x, y) => val(y, rankKey) - val(x, rankKey));
+        all.forEach((r) => rank.set(r, "–"));
+        let n = 0;
+        order.forEach((r, i) => {
+          const v = val(r, rankKey);
+          const prev = i ? val(order[i - 1], rankKey) : undefined;
+          if (v !== prev) n = i + 1;
+          rank.set(r, n);
+        });
+      }
+      table.innerHTML = `<thead><tr><th scope="col" class="rk">#</th>${COLS.map((c) => {
+        const sorted = state.sort === c.key;
+        const aria = sorted ? (state.dir === 1 ? "ascending" : "descending") : "none";
+        return `<th scope="col" class="${c.text ? "" : "n"}" aria-sort="${aria}"${c.title ? ` title="${esc(c.title)}"` : ""}>
+          <button type="button" data-sort="${c.key}"><span>${esc(c.label)}</span><span class="sort-ind" aria-hidden="true">${sorted ? (state.dir === 1 ? "▲" : "▼") : ""}</span></button></th>`;
+      }).join("")}</tr></thead>
+      <tbody>${rows
+        .map(
+          (r) => `<tr>
+            <td class="rk">${rank.get(r)}</td>
+            <th scope="row"><a href="${playerUrl(r.p.id)}">${esc(r.p.name)}</a></th>
+            <td class="n">${b.value(r)}</td>
+            ${b.per90 ? `<td class="n${r.p90 === null ? " zero" : ""}">${fmt90(r.p90)}</td><td class="n">${b.per90(r.p)}'</td>` : ""}
+          </tr>`
+        )
+        .join("")}</tbody>`;
+    }
+
+    table.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-sort]");
+      if (!btn) return;
+      const key = btn.dataset.sort;
+      if (state.sort === key) state.dir *= -1;
+      else {
+        state.sort = key;
+        state.dir = key === "name" ? 1 : -1;
+      }
+      draw();
+    });
+    draw();
   }
 
   // ---------------------------------------------------------------- speler

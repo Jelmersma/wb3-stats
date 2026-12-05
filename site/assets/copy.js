@@ -87,6 +87,10 @@ window.WB3_COPY = {
     full: "Hele stand",
     fullSub: "Iedereen op een rij. Niet erbij? Volgende keer beter.",
     back: "Alle klassementen",
+    per90: "Per 90",
+    per90Long: "Per 90 minuten speeltijd",
+    per90Note: "Per 90 minuten telt pas vanaf 90 minuten speeltijd.",
+    sortHint: "Tik op een kolom om te sorteren.",
   },
 
   stats: {
