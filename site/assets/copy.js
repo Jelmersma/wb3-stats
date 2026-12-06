@@ -195,6 +195,8 @@ window.WB3_COPY = {
   players: {
     title: "De selectie",
     intro: "Alle strijders op een rij. Tik op een kolom om te sorteren en op een naam voor het hele verhaal.",
+    minApps: "Min. wedstrijden",
+    minAppsAll: "Iedereen",
     benchNote: "Wissel: minuten langs de kant in wedstrijden waarin je speelde. Veld: welk deel van die wedstrijden je op het veld stond. Wie op de bank zat zonder te spelen, telt niet mee.",
   },
 

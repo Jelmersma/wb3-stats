@@ -438,12 +438,28 @@
 
     root.innerHTML = `${band({ eyebrow: te("site.season", { season: D.season }), title: te("players.title"), sub: te("players.intro") })}
       <section class="section"><div class="wrap">
-        <div class="toolbar">${seg("soort", ["comp", "oefen", "all"], state.soort)}</div>
+        <div class="toolbar">${seg("soort", ["comp", "oefen", "all"], state.soort)}
+          <label class="filter"><span>${te("players.minApps")}</span><select id="min-apps"></select></label></div>
         <div class="table-wrap"><table class="stats" id="stats-table"></table></div>
         <p class="more">${te("players.benchNote")}</p>
       </div></section>`;
 
     const table = document.getElementById("stats-table");
+    const minSel = document.getElementById("min-apps");
+    state.minApps = Math.max(0, parseInt(new URLSearchParams(location.search).get("min"), 10) || 0);
+    function fillMin() {
+      const max = Math.max(1, ...D.players.map((p) => line(p, state.soort).apps));
+      state.minApps = Math.min(state.minApps, max);
+      minSel.innerHTML = Array.from({ length: max + 1 }, (_, n) =>
+        `<option value="${n}"${n === state.minApps ? " selected" : ""}>${n ? `${n}+` : te("players.minAppsAll")}</option>`
+      ).join("");
+    }
+    function setUrl(key, v, dflt) {
+      const url = new URL(location.href);
+      if (v === dflt) url.searchParams.delete(key);
+      else url.searchParams.set(key, v);
+      history.replaceState(null, "", url);
+    }
     // Wissel = 90 min de gespeelde minuten, per wedstrijd waarin iemand speelde
     const bench = (s) => 90 * s.apps - s.min;
     const field = (s) => (s.apps ? pct(s.min, 90 * s.apps) : -1);
@@ -456,7 +472,8 @@
     };
 
     function draw() {
-      const rows = [...D.players].sort((a, b) => {
+      const shown = D.players.filter((p) => line(p, state.soort).apps >= state.minApps);
+      const rows = [...shown].sort((a, b) => {
         const A = val(a, state.sort);
         const B = val(b, state.sort);
         const c = typeof A === "string" ? A.localeCompare(B, "nl") : A - B;
@@ -464,7 +481,7 @@
         return c * state.dir || m || byName(a, b);
       });
       const totals = {};
-      STATS.forEach((k) => (totals[k] = D.players.reduce((s, p) => s + line(p, state.soort)[k], 0)));
+      STATS.forEach((k) => (totals[k] = shown.reduce((s, p) => s + line(p, state.soort)[k], 0)));
       const cell = (v, extra = "") => `<td class="n${v === 0 ? " zero" : ""}${extra}">${v}</td>`;
       table.innerHTML = `<thead><tr>${COLS.map((c) => {
         const sorted = state.sort === c.key;
@@ -504,12 +521,17 @@
       if (!b) return;
       state.soort = b.dataset.value;
       root.querySelectorAll('[data-seg="soort"] button').forEach((x) => x.setAttribute("aria-pressed", x === b));
-      const url = new URL(location.href);
-      if (state.soort === "comp") url.searchParams.delete("soort");
-      else url.searchParams.set("soort", state.soort);
-      history.replaceState(null, "", url);
+      setUrl("soort", state.soort, "comp");
+      fillMin();
+      setUrl("min", String(state.minApps), "0");
       draw();
     });
+    minSel.addEventListener("change", () => {
+      state.minApps = Number(minSel.value);
+      setUrl("min", String(state.minApps), "0");
+      draw();
+    });
+    fillMin();
     draw();
   }
 
