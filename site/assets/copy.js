@@ -99,6 +99,10 @@ window.WB3_COPY = {
     appsLong: "Wedstrijden",
     min: "Min.",
     minLong: "Minuten",
+    bench: "Wissel",
+    benchLong: "Minuten langs de kant in wedstrijden waarin je speelde",
+    field: "Veld",
+    fieldLong: "Deel van de wedstrijden waarin je speelde dat je op het veld stond",
     goals: "Goals",
     assists: "Assists",
     snuiter: "Snuiter",
@@ -191,6 +195,7 @@ window.WB3_COPY = {
   players: {
     title: "De selectie",
     intro: "Alle strijders op een rij. Tik op een kolom om te sorteren en op een naam voor het hele verhaal.",
+    benchNote: "Wissel: minuten langs de kant in wedstrijden waarin je speelde. Veld: welk deel van die wedstrijden je op het veld stond. Wie op de bank zat zonder te spelen, telt niet mee.",
   },
 
   player: {

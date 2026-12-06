@@ -424,6 +424,8 @@
       { key: "name", label: t("stats.player"), text: true },
       { key: "apps", label: t("stats.apps"), title: t("stats.appsLong") },
       { key: "min", label: t("stats.min"), title: t("stats.minLong") },
+      { key: "bench", label: t("stats.bench"), title: t("stats.benchLong") },
+      { key: "field", label: t("stats.field"), title: t("stats.fieldLong") },
       { key: "goals", label: t("stats.goals") },
       { key: "assists", label: t("stats.assists") },
       { key: "snuiter", label: t("stats.snuiter") },
@@ -438,12 +440,18 @@
       <section class="section"><div class="wrap">
         <div class="toolbar">${seg("soort", ["comp", "oefen", "all"], state.soort)}</div>
         <div class="table-wrap"><table class="stats" id="stats-table"></table></div>
+        <p class="more">${te("players.benchNote")}</p>
       </div></section>`;
 
     const table = document.getElementById("stats-table");
+    // Wissel = 90 min de gespeelde minuten, per wedstrijd waarin iemand speelde
+    const bench = (s) => 90 * s.apps - s.min;
+    const field = (s) => (s.apps ? pct(s.min, 90 * s.apps) : -1);
     const val = (p, key) => {
       if (key === "name") return p.name;
       if (key === "training") return p.train.held ? p.train.att / p.train.held : 0;
+      if (key === "bench") return bench(line(p, state.soort));
+      if (key === "field") return field(line(p, state.soort));
       return line(p, state.soort)[key];
     };
 
@@ -452,7 +460,8 @@
         const A = val(a, state.sort);
         const B = val(b, state.sort);
         const c = typeof A === "string" ? A.localeCompare(B, "nl") : A - B;
-        return c * state.dir || byName(a, b);
+        const m = state.sort === "field" ? (line(b, state.soort).min - line(a, state.soort).min) * state.dir * -1 : 0;
+        return c * state.dir || m || byName(a, b);
       });
       const totals = {};
       STATS.forEach((k) => (totals[k] = D.players.reduce((s, p) => s + line(p, state.soort)[k], 0)));
@@ -469,13 +478,13 @@
           const tr = p.train;
           return `<tr>
             <th scope="row"><a href="${playerUrl(p.id)}">${esc(p.name)}</a></th>
-            ${cell(s.apps)}${cell(s.min)}${cell(s.goals)}${cell(s.assists)}${cell(s.snuiter)}${cell(s.geel)}${cell(s.rood)}
+            ${cell(s.apps)}${cell(s.min)}${cell(bench(s))}<td class="n${s.apps ? "" : " zero"}">${s.apps ? field(s) + "%" : "–"}</td>${cell(s.goals)}${cell(s.assists)}${cell(s.snuiter)}${cell(s.geel)}${cell(s.rood)}
             <td class="n${tr.att === 0 ? " zero" : ""}"><span class="tr-cell"><span class="meter sm" aria-hidden="true"><i style="width:${pct(tr.att, tr.held)}%"></i></span>${tr.att}/${tr.held}</span></td>
           </tr>`;
         })
         .join("")}</tbody>
-      <tfoot><tr><th scope="row">${te("stats.total")}</th>${["apps", "min", "goals", "assists", "snuiter", "geel", "rood"]
-        .map((k) => `<td class="n">${k === "apps" ? "" : totals[k]}</td>`)
+      <tfoot><tr><th scope="row">${te("stats.total")}</th>${["apps", "min", "bench", "field", "goals", "assists", "snuiter", "geel", "rood"]
+        .map((k) => `<td class="n">${k === "apps" || k === "field" ? "" : k === "bench" ? 90 * totals.apps - totals.min : totals[k]}</td>`)
         .join("")}<td></td></tr></tfoot>`;
     }
 
