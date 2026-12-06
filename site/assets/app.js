@@ -442,6 +442,7 @@
           <label class="filter"><span>${te("players.minApps")}</span><select id="min-apps"></select></label></div>
         <div class="table-wrap"><table class="stats" id="stats-table"></table></div>
         <p class="more">${te("players.benchNote")}</p>
+        <p class="more">${te("players.disclaimer")}</p>
       </div></section>`;
 
     const table = document.getElementById("stats-table");
