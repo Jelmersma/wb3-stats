@@ -1,7 +1,7 @@
 {
  "competitie": "2e klasse H",
  "bron": "https://www.vvwoudenberg.nl/424/14594/competitie/",
- "opgehaald": "2026-12-05",
+ "opgehaald": "2026-12-31",
  "rows": [
   {
    "pos": 1,
@@ -17,6 +17,30 @@
   },
   {
    "pos": 2,
+   "team": "VRC 2",
+   "played": 10,
+   "w": 7,
+   "d": 1,
+   "l": 2,
+   "pts": 22,
+   "gf": 23,
+   "ga": 10,
+   "pm": 0
+  },
+  {
+   "pos": 3,
+   "team": "Merino's de 2",
+   "played": 10,
+   "w": 6,
+   "d": 3,
+   "l": 1,
+   "pts": 21,
+   "gf": 29,
+   "ga": 17,
+   "pm": 0
+  },
+  {
+   "pos": 4,
    "team": "Roda '46 3",
    "played": 10,
    "w": 6,
@@ -28,19 +52,7 @@
    "pm": 0
   },
   {
-   "pos": 3,
-   "team": "VRC 2",
-   "played": 9,
-   "w": 6,
-   "d": 1,
-   "l": 2,
-   "pts": 19,
-   "gf": 17,
-   "ga": 10,
-   "pm": 0
-  },
-  {
-   "pos": 4,
+   "pos": 5,
    "team": "Valleivogels 3",
    "played": 10,
    "w": 6,
@@ -49,18 +61,6 @@
    "pts": 19,
    "gf": 18,
    "ga": 14,
-   "pm": 0
-  },
-  {
-   "pos": 5,
-   "team": "Merino's de 2",
-   "played": 9,
-   "w": 5,
-   "d": 3,
-   "l": 1,
-   "pts": 18,
-   "gf": 26,
-   "ga": 16,
    "pm": 0
   },
   {
@@ -114,13 +114,13 @@
   {
    "pos": 10,
    "team": "Hooglanderveen 2",
-   "played": 9,
+   "played": 10,
    "w": 1,
    "d": 2,
-   "l": 6,
+   "l": 7,
    "pts": 5,
-   "gf": 10,
-   "ga": 20,
+   "gf": 11,
+   "ga": 23,
    "pm": 0
   },
   {
@@ -138,13 +138,13 @@
   {
    "pos": 12,
    "team": "CDW 2",
-   "played": 9,
+   "played": 10,
    "w": 1,
    "d": 1,
-   "l": 7,
+   "l": 8,
    "pts": 4,
    "gf": 15,
-   "ga": 32,
+   "ga": 38,
    "pm": 0
   }
  ]
